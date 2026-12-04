@@ -1,6 +1,6 @@
 # GHG Mail Campaign API
 
-REST API for sending a personalized GH Generation email campaign through Gmail SMTP. The current campaign introduces Foodorq to restaurant owners. Each person receives a separate HTML message, greeted with their first name. The layout follows the Foodorq reference (GH Generation header, checklist, savings panel, outline and filled buttons) and the color schema of [ghgeneration.com](https://ghgeneration.com): zinc page `#f4f4f5`, white card, ink `#18181b`, and a near-black `#0a0a0a` header and primary button with `#fafafa` type.
+REST API for sending a personalized GH Generation email campaign through Gmail SMTP. The current campaign introduces Foodorq to restaurant owners. Each person receives a separate HTML message, greeted with their first name. The layout follows the Foodorq reference (GH Generation header, checklist, savings panel, outline and filled buttons) and the color schema of the [Foodorq overview](https://foodorq-demo.netlify.app/overview): sage page `#f8faf9`, white card, ink `#1c252e`, forest header `#113c33`, and teal primary `#007867`. Dark mode keeps those hues with wider steps between the page `#050807`, card `#17342e`, and savings panel `#2f5c52`, plus white type and mint `#67ddbc` actions. Buttons, cards, and the brand mark use a 10px corner radius, a step inside the 14px Book a Call button on [ghgeneration.com](https://ghgeneration.com).
 
 `successful` in a campaign response means the SMTP server accepted the message. It does not mean the message reached an inbox.
 
