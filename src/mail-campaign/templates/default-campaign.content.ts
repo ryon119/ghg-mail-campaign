@@ -3,22 +3,18 @@ import { CampaignContent } from '../interfaces/campaign-content.interface';
 /**
  * Foodorq introduction for restaurant owners. The greeting token is replaced
  * per recipient. Keep every link on https. The renderer escapes every field.
- * A newline in the headline becomes a line break.
+ * The header is the GH Generation lockup, not campaign copy.
  */
 export const defaultCampaignContent: CampaignContent = {
   subject: 'Less marketing work. More time for customers.',
   preheader: 'Discover how Foodorq could help your restaurant recover 312 staff hours a year.',
   productName: 'Foodorq',
-  eyebrow: 'AI MARKETING FOR RESTAURANTS',
-  headline: 'Less marketing work.\nMore time for customers.',
-  heroSubtitle: "One intelligent platform for your restaurant's marketing.",
   greeting: 'Hi {{firstname}},',
   intro: [
     "Imagine managing your restaurant's entire social media marketing, promotions, content scheduling, and customer engagement with just one click.",
     "That's the vision behind Foodorq — an all-in-one AI-powered marketing platform built specifically for restaurants and cafés.",
   ],
-  capabilitiesHeading: 'Your marketing, simplified.',
-  capabilitiesIntro: "We're building an intelligent AI agent designed to manage:",
+  capabilitiesHeading: "We're building an intelligent AI agent designed to manage:",
   capabilities: [
     {
       title: 'Social Media',
@@ -56,22 +52,19 @@ export const defaultCampaignContent: CampaignContent = {
   ],
   savingsHighlight: '312 staff hours',
   savingsNote: 'a year potentially recovered for serving customers and growing your business.',
-  savingsDisclaimer:
-    'Illustrative estimate based on 52 weeks and a 60% workload reduction, less the proposed subscription cost. Actual results may vary; recovered staff time does not necessarily translate into cash savings.',
-  savingsTagline: 'Less work. Lower expenses. Higher productivity. More time for your customers.',
-  closingHeading: 'Help shape the future of Foodorq.',
+  closingHeading: 'Less work. Lower expenses. Higher productivity. More time for your customers.',
   closing: [
     "We've developed an initial prototype and are now inviting restaurant owners to help shape our platform around their specific business requirements.",
     "We're also open to affordable co-development partnerships, allowing you to contribute toward customized AI features that directly benefit your business.",
     "I'd love to have a 15-minute conversation to explore how we could help your restaurant save money and operate more efficiently.",
   ],
   links: [
-    { label: 'Book a 15-minute meeting', url: 'https://calendly.com/ghgeneration' },
     {
       label: 'Explore the Foodorq prototype',
       url: 'https://foodorq-demo.netlify.app/',
       secondary: true,
     },
+    { label: 'Book a 15-minute meeting', url: 'https://calendly.com/ghgeneration' },
   ],
   closingLine: "Let's build something valuable for your business.",
   signoff: 'Best regards,',

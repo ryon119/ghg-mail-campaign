@@ -6,10 +6,11 @@ const FIRSTNAME_TOKEN = '{{firstname}}';
 
 /**
  * Table-based HTML for Gmail, Outlook, and Apple Mail. CSS is inlined. Layout
- * follows the Foodorq reference: dark hero, checklist, savings panel, filled
+ * follows the Foodorq reference: brand header, checklist, savings panel, filled
  * and outline buttons. It does not use flex, grid, or JavaScript. A head
- * style block only tightens padding and the hero type on narrow screens.
- * Web fonts and remote images are omitted.
+ * style block only tightens padding on narrow screens.
+ * Web fonts and remote images are omitted. The header is the GH Generation
+ * mark and wordmark on the same near-black band as the site header.
  */
 export function renderCampaignEmail(content: CampaignContent, firstname: string): string {
   const colors = GHG_BRAND.colors;
@@ -42,7 +43,6 @@ export function renderCampaignEmail(content: CampaignContent, firstname: string)
     @media only screen and (max-width: 620px) {
       .container { width: 100% !important; }
       .px { padding-left: 20px !important; padding-right: 20px !important; }
-      .hero { font-size: 28px !important; line-height: 1.25 !important; }
     }
   </style>
 </head>
@@ -56,11 +56,8 @@ export function renderCampaignEmail(content: CampaignContent, firstname: string)
         <!--[if mso]><table role="presentation" width="600" align="center"><tr><td><![endif]-->
         <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${colors.card}" style="width:600px;max-width:600px;background-color:${colors.card};">
           <tr>
-            <td class="px" bgcolor="${colors.hero}" style="background-color:${colors.hero};padding:36px 36px 40px;">
-              <p style="margin:0 0 24px;font-family:${FONT};font-size:25px;line-height:1.2;font-weight:700;letter-spacing:-0.4px;color:${colors.heroText};">${fill(content.productName, firstname)}<span style="color:${colors.heroMuted};">.</span></p>
-              <p style="margin:0 0 12px;font-family:${FONT};font-size:12px;line-height:1.4;font-weight:700;letter-spacing:2px;color:${colors.heroMuted};">${fill(content.eyebrow, firstname)}</p>
-              <h1 class="hero" style="margin:0 0 14px;font-family:${FONT};font-size:34px;line-height:1.2;font-weight:700;color:${colors.heroText};">${fillRich(content.headline, firstname)}</h1>
-              <p style="margin:0;font-family:${FONT};font-size:16px;line-height:1.6;color:${colors.heroText};">${fill(content.heroSubtitle, firstname)}</p>
+            <td class="px" bgcolor="${colors.hero}" style="background-color:${colors.hero};padding:28px 36px;">
+              ${renderBrandLockup()}
             </td>
           </tr>
           <tr>
@@ -68,14 +65,12 @@ export function renderCampaignEmail(content: CampaignContent, firstname: string)
               <p style="margin:0 0 16px;font-family:${FONT};font-size:15px;line-height:1.7;color:${colors.body};">${fill(content.greeting, firstname)}</p>
               ${renderParagraphs(content.intro, firstname)}
               <h2 style="margin:28px 0 12px;font-family:${FONT};font-size:22px;line-height:1.3;font-weight:700;color:${colors.foreground};">${fill(content.capabilitiesHeading, firstname)}</h2>
-              <p style="margin:0 0 4px;font-family:${FONT};font-size:15px;line-height:1.7;color:${colors.body};">${fill(content.capabilitiesIntro, firstname)}</p>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:${FONT};font-size:15px;line-height:1.6;">
                 ${renderCapabilities(content, firstname)}
               </table>
               <h2 style="margin:30px 0 12px;font-family:${FONT};font-size:22px;line-height:1.3;font-weight:700;color:${colors.foreground};">${fill(content.savingsHeading, firstname)}</h2>
               <p style="margin:0 0 16px;font-family:${FONT};font-size:15px;line-height:1.7;color:${colors.body};">${fill(content.savingsIntro, firstname)}</p>
               ${renderSavings(content, firstname)}
-              <p style="margin:24px 0;font-family:${FONT};font-size:15px;line-height:1.6;font-weight:700;color:${colors.foreground};">${fill(content.savingsTagline, firstname)}</p>
               <h2 style="margin:28px 0 12px;font-family:${FONT};font-size:22px;line-height:1.3;font-weight:700;color:${colors.foreground};">${fill(content.closingHeading, firstname)}</h2>
               ${renderParagraphs(content.closing, firstname)}
             </td>
@@ -101,8 +96,7 @@ export function renderCampaignEmail(content: CampaignContent, firstname: string)
                 <a href="mailto:${escapeHtml(GHG_BRAND.email)}" style="color:${colors.foreground};text-decoration:underline;">${escapeHtml(GHG_BRAND.email)}</a><br>
                 <a href="tel:${escapeHtml(GHG_BRAND.phoneHref)}" style="color:${colors.foreground};text-decoration:underline;">${escapeHtml(GHG_BRAND.phoneDisplay)}</a>
               </p>
-              <p style="margin:12px 0 0;font-family:${FONT};font-size:12px;line-height:1.5;color:${colors.mutedForeground};">Prefer not to receive further emails? Reply with &ldquo;Unsubscribe.&rdquo;</p>
-              <p style="margin:8px 0 0;font-family:${FONT};font-size:12px;line-height:1.5;color:${colors.mutedForeground};">&copy; ${year} ${escapeHtml(GHG_BRAND.legalName)}</p>
+              <p style="margin:12px 0 0;font-family:${FONT};font-size:12px;line-height:1.5;color:${colors.mutedForeground};">&copy; ${year} ${escapeHtml(GHG_BRAND.legalName)}</p>
             </td>
           </tr>
         </table>
@@ -132,17 +126,14 @@ export function renderCampaignText(content: CampaignContent, firstname: string):
     .join('\n');
 
   const text = [
-    fillText(content.productName, firstname),
-    fillText(content.eyebrow, firstname),
-    fillText(content.headline, firstname),
-    fillText(content.heroSubtitle, firstname),
+    GHG_BRAND.wordmark,
+    GHG_BRAND.tagline,
     '',
     fillText(content.greeting, firstname),
     '',
     content.intro.map((paragraph) => fillText(paragraph, firstname)).join('\n\n'),
     '',
     fillText(content.capabilitiesHeading, firstname),
-    fillText(content.capabilitiesIntro, firstname),
     '',
     capabilities,
     '',
@@ -152,8 +143,6 @@ export function renderCampaignText(content: CampaignContent, firstname: string):
     savings,
     '',
     `${fillText(content.savingsHighlight, firstname)} ${fillText(content.savingsNote, firstname)}`,
-    fillText(content.savingsDisclaimer, firstname),
-    fillText(content.savingsTagline, firstname),
     '',
     fillText(content.closingHeading, firstname),
     content.closing.map((paragraph) => fillText(paragraph, firstname)).join('\n\n'),
@@ -171,7 +160,6 @@ export function renderCampaignText(content: CampaignContent, firstname: string):
     GHG_BRAND.phoneDisplay,
     assertHttpsUrl(GHG_BRAND.websiteUrl),
     '',
-    'Prefer not to receive further emails? Reply with "Unsubscribe."',
     `© ${year} ${GHG_BRAND.legalName}`,
   ].join('\n');
 
@@ -185,6 +173,24 @@ export function escapeHtml(value: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function renderBrandLockup(): string {
+  const colors = GHG_BRAND.colors;
+  const mark = escapeHtml(GHG_BRAND.mark);
+  const wordmark = escapeHtml(GHG_BRAND.wordmark);
+  const tagline = escapeHtml(GHG_BRAND.tagline);
+
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="40" height="40" align="center" valign="middle" bgcolor="${colors.heroText}" style="width:40px;height:40px;background-color:${colors.heroText};border-radius:8px;font-family:${FONT};font-size:14px;line-height:40px;font-weight:700;color:${colors.hero};mso-line-height-rule:exactly;">${mark}</td>
+                <td width="12" style="width:12px;font-size:0;line-height:0;">&nbsp;</td>
+                <td valign="middle" style="font-family:${FONT};">
+                  <p style="margin:0;font-family:${FONT};font-size:16px;line-height:1.2;font-weight:700;letter-spacing:0.6px;color:${colors.heroText};">${wordmark}</p>
+                  <p style="margin:3px 0 0;font-family:${FONT};font-size:12px;line-height:1.3;color:${colors.heroMuted};">${tagline}</p>
+                </td>
+              </tr>
+            </table>`;
 }
 
 function renderParagraphs(paragraphs: readonly string[], firstname: string): string {
@@ -234,7 +240,6 @@ function renderSavings(content: CampaignContent, firstname: string): string {
                 </table>
                 ${featuredBlock}
                 <p style="margin:0;font-family:${FONT};font-size:15px;line-height:1.6;color:${colors.body};"><strong style="color:${colors.foreground};">${fill(content.savingsHighlight, firstname)}</strong> ${fill(content.savingsNote, firstname)}</p>
-                <p style="margin:14px 0 0;font-family:${FONT};font-size:11px;line-height:1.5;color:${colors.mutedForeground};">${fill(content.savingsDisclaimer, firstname)}</p>
               </td>
             </tr>
           </table>`;
@@ -311,10 +316,6 @@ function renderFooterLinks(links: readonly CampaignLink[], firstname: string): s
 
 function fill(value: string, firstname: string): string {
   return escapeHtml(fillText(value, firstname));
-}
-
-function fillRich(value: string, firstname: string): string {
-  return fill(value, firstname).replace(/\n/g, '<br>');
 }
 
 function fillText(value: string, firstname: string): string {

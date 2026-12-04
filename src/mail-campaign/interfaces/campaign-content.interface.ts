@@ -25,14 +25,10 @@ export interface CampaignContent {
   subject: string;
   preheader: string;
   productName: string;
-  eyebrow: string;
-  headline: string;
-  heroSubtitle: string;
   /** Greeting line. Include the {{firstname}} token. */
   greeting: string;
   intro: string[];
   capabilitiesHeading: string;
-  capabilitiesIntro: string;
   capabilities: CampaignCapability[];
   savingsHeading: string;
   savingsIntro: string;
@@ -40,8 +36,6 @@ export interface CampaignContent {
   /** Bold lead-in of the hours sentence, for example "312 staff hours". */
   savingsHighlight: string;
   savingsNote: string;
-  savingsDisclaimer: string;
-  savingsTagline: string;
   closingHeading: string;
   closing: string[];
   links: CampaignLink[];

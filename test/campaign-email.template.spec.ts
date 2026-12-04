@@ -36,13 +36,27 @@ describe('campaign email template', () => {
     expect(html).toContain('https://foodorq-demo.netlify.app/');
     expect(html).toContain('https://ghgeneration.com');
     expect(html).toContain('https://calendly.com/ghgeneration');
-    expect(html).toContain('Your marketing, simplified.');
-    expect(html).toContain('Help shape the future of Foodorq.');
+    expect(html).toContain('We&#39;re building an intelligent AI agent designed to manage:');
+    expect(html).toContain(
+      'Less work. Lower expenses. Higher productivity. More time for your customers.',
+    );
+    expect(html).not.toContain('Your marketing, simplified.');
+    expect(html).not.toContain('Help shape the future of Foodorq.');
+    expect(html).not.toContain('Illustrative estimate');
+    expect(html).not.toContain('Unsubscribe');
+    expect(html).not.toContain('AI MARKETING FOR RESTAURANTS');
+    expect(html).not.toContain('Less marketing work.<br>');
+    expect(html.indexOf('GH GENERATION')).toBeLessThan(html.indexOf('Hi John,'));
+    const exploreAt = html.indexOf('>Explore the Foodorq prototype</a>');
+    const bookAt = html.indexOf('>Book a 15-minute meeting</a>');
+    expect(exploreAt).toBeGreaterThan(-1);
+    expect(exploreAt).toBeLessThan(bookAt);
+    expect(html.slice(exploreAt - 220, exploreAt)).toContain('color:#0a0a0a');
+    expect(html.slice(bookAt - 220, bookAt)).toContain('color:#fafafa');
     expect(html).toContain('Book a 15-minute meeting');
     expect(html).toContain('Explore the Foodorq prototype');
     expect(html).toContain('Our company');
     expect(html).toContain('Product demo');
-    expect(html).toContain('Less marketing work.<br>More time for customers.');
     expect(html).toContain('GHG Team');
     expect(html).toContain('info@ghgeneration.com');
     expect(html).toContain('+1 (425) 780-6459');
@@ -53,10 +67,19 @@ describe('campaign email template', () => {
     expect(html.toLowerCase()).not.toContain('<script');
     expect(html).not.toContain('javascript:');
     expect(text).toContain('Hi John,');
-    expect(text).toContain(defaultCampaignContent.headline);
+    expect(text).toContain('GH GENERATION');
+    expect(text).toContain("We're building an intelligent AI agent designed to manage:");
+    expect(text).toContain(
+      'Less work. Lower expenses. Higher productivity. More time for your customers.',
+    );
+    expect(text.indexOf('Explore the Foodorq prototype')).toBeLessThan(
+      text.indexOf('Book a 15-minute meeting'),
+    );
     expect(text).toContain('https://foodorq-demo.netlify.app/');
     expect(text).toContain('$7,212');
     expect(text).not.toContain('{{firstname}}');
+    expect(text).not.toContain('Unsubscribe');
+    expect(text).not.toContain('Illustrative estimate');
   });
 
   it('personalizes each render independently', () => {
@@ -70,7 +93,7 @@ describe('campaign email template', () => {
   it('escapes untrusted copy and the recipient name', () => {
     const content: CampaignContent = {
       ...defaultCampaignContent,
-      headline: '<img src=x onerror="alert(1)">',
+      capabilitiesHeading: '<img src=x onerror="alert(1)">',
     };
 
     const rendered = renderCampaignEmail(content, 'Jo "hn"<script>');
