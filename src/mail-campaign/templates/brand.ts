@@ -8,7 +8,7 @@
  * The site has no chromatic accent.
  */
 export const GHG_BRAND = {
-  name: 'GH Generation',
+  name: 'Foodorq',
   legalName: 'GH Generation (GHG) Consultancy',
   wordmark: 'GH GENERATION',
   mark: 'GH',

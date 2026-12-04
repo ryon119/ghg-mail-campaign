@@ -59,7 +59,7 @@ describe('MailCampaignService', () => {
       expect.objectContaining({
         to: 'a@example.com',
         subject: defaultCampaignContent.subject,
-        from: { name: 'GH Generation', address: 'info@ghgeneration.com' },
+        from: { name: 'Foodorq', address: 'info@ghgeneration.com' },
       }),
     );
     expect(messages[0]?.html).toContain('Hi John,');
