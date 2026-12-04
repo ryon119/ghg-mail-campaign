@@ -3,7 +3,7 @@ import { ApiProperty } from '@nestjs/swagger';
 export class MailCampaignResultDto {
   @ApiProperty({
     example: 3,
-    description: 'Unique recipients after trimming and duplicate removal.',
+    description: 'Unique recipients after trimming and duplicate email removal.',
   })
   totalRecipients!: number;
 

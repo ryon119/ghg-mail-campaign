@@ -8,7 +8,6 @@ process.env.SMTP_SECURE = 'false';
 process.env.SMTP_USER = 'info@ghgeneration.com';
 process.env.SMTP_PASSWORD = 'test-smtp-password';
 process.env.SMTP_FROM = 'info@ghgeneration.com';
-process.env.CAMPAIGN_API_PASSWORD = 'test-campaign-password';
 process.env.MAX_RECIPIENTS_PER_REQUEST = '3';
 process.env.CORS_ORIGINS = '';
 process.env.THROTTLE_TTL = '60000';

@@ -10,8 +10,8 @@ export const SWAGGER_PATH = 'api-docs';
 export const JSON_BODY_LIMIT = '64kb';
 
 const SWAGGER_DESCRIPTION = [
-  'API for sending GH Generation email campaigns through Gmail SMTP.',
-  'POST /mail-campaign requires the shared password in the JSON body. The password is compared with CAMPAIGN_API_PASSWORD and is never returned.',
+  'API for sending personalized GH Generation email campaigns through Gmail SMTP.',
+  'POST /mail-campaign accepts recipient objects and sends each person a separate message.',
   'Recipient counts report SMTP acceptance only. They do not confirm that a message reached an inbox.',
 ].join(' ');
 
@@ -66,7 +66,7 @@ export function configureApp(app: INestApplication): void {
     .setVersion('1.0.0')
     .setContact('GH Generation', 'https://ghgeneration.com', 'info@ghgeneration.com')
     .addTag('Health', 'Process health. Does not probe SMTP.')
-    .addTag('Mail Campaign', 'Password-protected campaign delivery.')
+    .addTag('Mail Campaign', 'Personalized campaign delivery.')
     .build();
 
   const document = SwaggerModule.createDocument(app, documentConfig);

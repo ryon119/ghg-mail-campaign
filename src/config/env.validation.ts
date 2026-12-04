@@ -9,7 +9,6 @@ import {
   IsString,
   Max,
   Min,
-  MinLength,
   validateSync,
   ValidationError,
 } from 'class-validator';
@@ -62,11 +61,6 @@ export class EnvironmentVariables {
 
   @IsEmail()
   SMTP_FROM!: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(12)
-  CAMPAIGN_API_PASSWORD!: string;
 
   @IsOptional()
   @Type(() => Number)

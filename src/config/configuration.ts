@@ -11,7 +11,6 @@ export interface AppConfig {
     from: string;
   };
   campaign: {
-    apiPassword: string;
     maxRecipients: number;
   };
   cors: {
@@ -39,7 +38,6 @@ export default function configuration(): AppConfig {
       from: requiredString(process.env.SMTP_FROM),
     },
     campaign: {
-      apiPassword: requiredString(process.env.CAMPAIGN_API_PASSWORD),
       maxRecipients: parseInteger(process.env.MAX_RECIPIENTS_PER_REQUEST, 50),
     },
     cors: {

@@ -10,7 +10,6 @@ const validEnv = {
   SMTP_USER: 'info@ghgeneration.com',
   SMTP_PASSWORD: 'app-password-value',
   SMTP_FROM: 'info@ghgeneration.com',
-  CAMPAIGN_API_PASSWORD: 'campaign-secret-value',
   MAX_RECIPIENTS_PER_REQUEST: '50',
   TRUST_PROXY: 'false',
 };
@@ -20,20 +19,14 @@ describe('validateEnv', () => {
     expect(() => validateEnv(validEnv)).not.toThrow();
   });
 
-  it('rejects a missing SMTP password without echoing other secrets', () => {
+  it('rejects a missing SMTP password without echoing the mailbox', () => {
     expect(() => validateEnv({ ...validEnv, SMTP_PASSWORD: '' })).toThrow(/SMTP_PASSWORD/);
     try {
       validateEnv({ ...validEnv, SMTP_PASSWORD: '' });
     } catch (error) {
       expect(error).toBeInstanceOf(Error);
-      expect((error as Error).message).not.toContain('campaign-secret-value');
+      expect((error as Error).message).not.toContain('info@ghgeneration.com');
     }
-  });
-
-  it('rejects a campaign password shorter than 12 characters', () => {
-    expect(() => validateEnv({ ...validEnv, CAMPAIGN_API_PASSWORD: 'short-pass' })).toThrow(
-      /CAMPAIGN_API_PASSWORD/,
-    );
   });
 
   it('rejects an invalid from address', () => {

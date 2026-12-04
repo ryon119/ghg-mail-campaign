@@ -7,9 +7,8 @@ export const API_MESSAGES = {
   campaignCompleted: 'Mail campaign processing completed.',
   campaignPartial:
     'Mail campaign processing completed. Some messages were not accepted by the mail server.',
-  invalidPassword: 'Invalid authorization password.',
   validationFailed: 'Request validation failed.',
-  recipientsRequired: 'At least one valid email address is required.',
+  recipientsRequired: 'At least one valid recipient is required.',
   smtpAuth: 'Email service authentication failed.',
   smtpUnavailable: 'Email service is temporarily unavailable.',
   noneAccepted: 'The mail server did not accept any campaign messages.',

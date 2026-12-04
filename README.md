@@ -1,6 +1,6 @@
 # GHG Mail Campaign API
 
-REST API for sending a GH Generation email campaign to one or more recipients through Gmail SMTP. The campaign message is a branded HTML email aligned with [ghgeneration.com](https://ghgeneration.com): near-black surfaces, off-white type, the GH mark, and a light call-to-action button.
+REST API for sending a personalized GH Generation email campaign through Gmail SMTP. The current campaign introduces Foodorq to restaurant owners. Each person receives a separate HTML message, greeted with their first name, using the dark visual identity of [ghgeneration.com](https://ghgeneration.com): near-black surfaces, off-white type, the GH mark, and light call-to-action buttons.
 
 `successful` in a campaign response means the SMTP server accepted the message. It does not mean the message reached an inbox.
 
@@ -47,7 +47,7 @@ npm install
 cp .env.example .env
 ```
 
-Edit `.env` and replace `YOUR_NEW_GOOGLE_APP_PASSWORD` and `YOUR_CAMPAIGN_API_PASSWORD`. `.env` is gitignored. `.env.example` only contains placeholders.
+Edit `.env` and replace `YOUR_NEW_GOOGLE_APP_PASSWORD`. `.env` is gitignored. `.env.example` only contains placeholders.
 
 ## Environment variables
 
@@ -61,7 +61,6 @@ Edit `.env` and replace `YOUR_NEW_GOOGLE_APP_PASSWORD` and `YOUR_CAMPAIGN_API_PA
 | `SMTP_USER` | yes | SMTP username, the full Gmail address. |
 | `SMTP_PASSWORD` | yes | Google App Password. Never commit this. |
 | `SMTP_FROM` | yes | From address. Use the same mailbox as `SMTP_USER`. |
-| `CAMPAIGN_API_PASSWORD` | yes | Shared secret for `POST /mail-campaign`. Minimum 12 characters. |
 | `MAX_RECIPIENTS_PER_REQUEST` | no | Unique recipients per request. Default `50`, maximum `500`. |
 | `CORS_ORIGINS` | no | Comma-separated browser origins. Empty disables CORS. `*` is rejected in production. |
 | `THROTTLE_TTL` | no | General rate-limit window in milliseconds. Default `60000`. |
@@ -134,18 +133,16 @@ curl http://localhost:3000/health-check
 
 ### `POST /mail-campaign`
 
-Sends the current campaign template. Each address receives its own message, so recipients are not shown to each other.
+Sends the Foodorq campaign. Each recipient receives a separate message addressed only to them. The greeting uses `firstname`. Recipients are not placed together in To, Cc, or Bcc.
 
-Authorization is the `password` field in the JSON body. It must match `CAMPAIGN_API_PASSWORD`. A wrong password returns HTTP 401. The configured password is never logged or returned.
-
-Addresses are trimmed, lowercased, and de-duplicated. An empty list is rejected. The unique count cannot exceed `MAX_RECIPIENTS_PER_REQUEST`. There is also an absolute cap of 1000 entries, and the JSON body limit is 64kb.
+`emailAddresses` is a non-empty array of recipient objects. `firstname`, `lastname`, and `email` are required. `email` must be a valid address. Values are trimmed. Addresses are compared case-insensitively and de-duplicated, and the first object for an address is kept. An empty list is rejected. The unique count cannot exceed `MAX_RECIPIENTS_PER_REQUEST`. There is also an absolute cap of 1000 entries, and the JSON body limit is 64kb.
 
 A rejection for one recipient does not cancel the others. If SMTP authentication fails, or the connection drops before any message is accepted, the request fails and no further sends are attempted. If the connection drops after some messages were accepted, the rest of the batch is counted in `failed`.
 
 ```bash
 curl -X POST http://localhost:3000/mail-campaign \
   -H "Content-Type: application/json" \
-  -d "{\"password\":\"YOUR_CAMPAIGN_API_PASSWORD\",\"emailAddresses\":[\"recipient1@example.com\",\"recipient2@example.com\",\"recipient3@example.com\"]}"
+  -d "{\"emailAddresses\":[{\"firstname\":\"John\",\"lastname\":\"Smith\",\"email\":\"john@example.com\"},{\"firstname\":\"Jane\",\"lastname\":\"Doe\",\"email\":\"jane@example.com\"}]}"
 ```
 
 HTTP 200 when every unique recipient was accepted:
@@ -155,8 +152,8 @@ HTTP 200 when every unique recipient was accepted:
   "status": "success",
   "message": "Mail campaign processing completed.",
   "data": {
-    "totalRecipients": 3,
-    "successful": 3,
+    "totalRecipients": 2,
+    "successful": 2,
     "failed": 0
   }
 }
@@ -168,7 +165,6 @@ HTTP 200 with `"status": "partial"` when at least one message was accepted and a
 | --- | --- |
 | 200 | The batch finished and at least one message was accepted. |
 | 400 | Invalid body, empty list, or too many unique recipients. |
-| 401 | Password does not match. |
 | 404 | Unknown route. |
 | 429 | Rate limit exceeded. |
 | 502 | SMTP rejected the credentials, or accepted none of the messages. |
@@ -180,12 +176,13 @@ Error responses use this shape:
 ```json
 {
   "status": "error",
-  "message": "Invalid authorization password.",
+  "message": "Request validation failed.",
+  "errors": ["email must be a valid email address."],
   "timestamp": "2026-12-04T12:00:00.000Z"
 }
 ```
 
-Validation errors add an `errors` array of rule messages. Submitted values, including the password, are not copied into that array.
+Validation errors include an `errors` array of rule messages. Submitted values are not copied into that array.
 
 ## Swagger
 
@@ -193,20 +190,19 @@ Interactive docs: [http://localhost:3000/api-docs](http://localhost:3000/api-doc
 
 OpenAPI JSON: [http://localhost:3000/api-docs-json](http://localhost:3000/api-docs-json)
 
-The Mail Campaign operation documents the password requirement, validation rules, the recipient limit, and every status code above.
+The Mail Campaign operation documents the recipient object, validation rules, the recipient limit, and every status code above.
 
 ## Campaign content
 
-The sample copy is an employer introduction based on the GH Generation site: 24-hour matching, the vetting standard, the 14-day trial, and the public stats. Edit `src/mail-campaign/templates/default-campaign.content.ts` to replace it. Brand colors and the wordmark live in `src/mail-campaign/templates/brand.ts`.
+The message is a Foodorq introduction for restaurant owners. The subject is "How Much Could Your Restaurant Save with AI-Powered Marketing?" Copy lives in `src/mail-campaign/templates/default-campaign.content.ts`. The `{{firstname}}` token is replaced for each recipient and is not left in the sent message. Brand colors and the wordmark live in `src/mail-campaign/templates/brand.ts`.
 
-The HTML renderer uses a 600px table layout, inline CSS, and a small media query so the stats stack on narrow screens. It does not use JavaScript, web fonts, or remote images, so it still renders when a client blocks images. Call-to-action links must be `https`.
+The HTML renderer uses a 600px table layout, inline CSS, and a small media query so padding tightens on narrow screens. Capability cards, the savings panel, and the three links stack in one column so the message stays readable in Gmail, Outlook, and Apple Mail. It does not use JavaScript, web fonts, remote images, or external stylesheets. Links must be `https`.
 
 Footer contact matches the public site: `info@ghgeneration.com`, `+1 (425) 780-6459`, and `https://ghgeneration.com`.
 
 ## Security
 
-- Secrets stay in the environment. Source and logs do not contain the App Password or the campaign password.
-- The campaign route checks the password with a fixed-length SHA-256 compare.
+- SMTP credentials stay in the environment. Source, logs, and API responses do not contain the App Password.
 - Requests are validated, unknown JSON fields are rejected, and the body is limited to 64kb.
 - Helmet sets secure headers. Swagger's content security policy allows the UI's own inline assets.
 - Rate limits apply per client IP. The campaign route has a stricter limiter than the rest of the API.

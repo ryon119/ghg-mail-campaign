@@ -3,13 +3,12 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
+import { CampaignRecipient } from '../src/mail-campaign/interfaces/campaign-recipient.interface';
 import {
   CampaignTransport,
   OutboundMail,
 } from '../src/mail-campaign/interfaces/campaign-transport.interface';
 import { NodemailerFactory } from '../src/mail-campaign/nodemailer.factory';
-
-const PASSWORD = 'test-campaign-password';
 
 describe('GHG Mail Campaign API (e2e)', () => {
   let app: INestApplication;
@@ -50,22 +49,25 @@ describe('GHG Mail Campaign API (e2e)', () => {
     expect(spec.body.info.title).toBe('GHG Mail Campaign API');
     expect(spec.body.paths['/health-check'].get).toBeDefined();
     expect(spec.body.paths['/mail-campaign'].post).toBeDefined();
-    expect(JSON.stringify(spec.body)).toContain('CAMPAIGN_API_PASSWORD');
+    expect(spec.body.paths['/mail-campaign'].post.responses['401']).toBeUndefined();
+    expect(spec.body.components.schemas.CampaignRecipientDto.required).toEqual(
+      expect.arrayContaining(['firstname', 'lastname', 'email']),
+    );
+    expect(spec.body.components.schemas.SendMailCampaignDto.properties.password).toBeUndefined();
+    expect(JSON.stringify(spec.body)).not.toContain('CAMPAIGN_API_PASSWORD');
 
     const ui = await request(app.getHttpServer()).get('/api-docs/');
     expect(ui.status).toBe(200);
     expect(ui.text.toLowerCase()).toContain('swagger');
   });
 
-  it('POST /mail-campaign accepts a valid batch', async () => {
+  it('POST /mail-campaign sends a personalized message to each recipient', async () => {
     const response = await request(app.getHttpServer())
       .post('/mail-campaign')
       .send({
-        password: PASSWORD,
         emailAddresses: [
-          'recipient1@example.com',
-          'recipient2@example.com',
-          'recipient3@example.com',
+          recipient('John', 'Smith', 'john@example.com'),
+          recipient('Jane', 'Doe', 'jane@example.com'),
         ],
       });
 
@@ -73,31 +75,78 @@ describe('GHG Mail Campaign API (e2e)', () => {
     expect(response.body).toEqual({
       status: 'success',
       message: 'Mail campaign processing completed.',
-      data: { totalRecipients: 3, successful: 3, failed: 0 },
+      data: { totalRecipients: 2, successful: 2, failed: 0 },
     });
-    expect(transport.sendMail).toHaveBeenCalledTimes(3);
+
+    const messages = transport.sendMail.mock.calls.map((call) => call[0]);
+    expect(messages).toHaveLength(2);
+    expect(messages.map((message) => message.to)).toEqual(['john@example.com', 'jane@example.com']);
+    expect(messages[0]?.subject).toBe(
+      'How Much Could Your Restaurant Save with AI-Powered Marketing?',
+    );
+    expect(messages[0]?.html).toContain('Hi John,');
+    expect(messages[0]?.text).toContain('Hi John,');
+    expect(messages[0]?.html).not.toContain('jane@example.com');
+    expect(messages[0]?.html).not.toContain('Hi Jane,');
+    expect(messages[0]?.html).not.toContain('{{firstname}}');
+    expect(messages[1]?.html).toContain('Hi Jane,');
+    expect(messages[1]?.html).not.toContain('john@example.com');
+    expect(messages[0]).not.toHaveProperty('cc');
+    expect(messages[0]).not.toHaveProperty('bcc');
   });
 
-  it('collapses duplicate addresses', async () => {
+  it('keeps the first recipient when email addresses duplicate', async () => {
     const response = await request(app.getHttpServer())
       .post('/mail-campaign')
       .send({
-        password: PASSWORD,
-        emailAddresses: ['Ada@Example.com', 'ada@example.com'],
+        emailAddresses: [
+          recipient('Ada', 'Lovelace', 'Ada@Example.com'),
+          recipient('Other', 'Byron', 'ada@example.com'),
+        ],
       });
 
     expect(response.status).toBe(200);
     expect(response.body.data).toEqual({ totalRecipients: 1, successful: 1, failed: 0 });
     expect(transport.sendMail).toHaveBeenCalledTimes(1);
     expect(transport.sendMail.mock.calls[0]?.[0].to).toBe('ada@example.com');
+    expect(transport.sendMail.mock.calls[0]?.[0].html).toContain('Hi Ada,');
+    expect(transport.sendMail.mock.calls[0]?.[0].html).not.toContain('Hi Other,');
   });
 
-  it('rejects invalid input without echoing the password', async () => {
+  it('continues after one recipient is rejected', async () => {
+    transport.sendMail
+      .mockResolvedValueOnce({ accepted: ['john@example.com'], rejected: [] })
+      .mockRejectedValueOnce(
+        Object.assign(new Error('550 mailbox unavailable'), {
+          responseCode: 550,
+          code: 'EENVELOPE',
+        }),
+      );
+
     const response = await request(app.getHttpServer())
       .post('/mail-campaign')
       .send({
-        password: PASSWORD,
-        emailAddresses: ['not-an-email'],
+        emailAddresses: [
+          recipient('John', 'Smith', 'john@example.com'),
+          recipient('Jane', 'Doe', 'jane@example.com'),
+        ],
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      status: 'partial',
+      message:
+        'Mail campaign processing completed. Some messages were not accepted by the mail server.',
+      data: { totalRecipients: 2, successful: 1, failed: 1 },
+    });
+    expect(transport.sendMail).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects invalid recipients without echoing secrets', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/mail-campaign')
+      .send({
+        emailAddresses: [{ firstname: 'John', lastname: 'Smith', email: 'not-an-email', extra: 1 }],
         extra: true,
       });
 
@@ -105,49 +154,61 @@ describe('GHG Mail Campaign API (e2e)', () => {
     expect(response.body.status).toBe('error');
     expect(response.body.message).toBe('Request validation failed.');
     expect(response.body.errors.join(' ')).toContain('valid email address');
-    expect(JSON.stringify(response.body)).not.toContain(PASSWORD);
     expect(JSON.stringify(response.body)).not.toContain('test-smtp-password');
     expect(transport.sendMail).not.toHaveBeenCalled();
   });
 
-  it('rejects an empty address list', async () => {
-    const response = await request(app.getHttpServer()).post('/mail-campaign').send({
-      password: PASSWORD,
+  it('rejects a missing name, an empty list, and the old string address format', async () => {
+    const missingName = await request(app.getHttpServer())
+      .post('/mail-campaign')
+      .send({
+        emailAddresses: [{ lastname: 'Smith', email: 'john@example.com' }],
+      });
+    expect(missingName.status).toBe(400);
+    expect(missingName.body.errors.join(' ')).toContain('firstname is required.');
+
+    const empty = await request(app.getHttpServer()).post('/mail-campaign').send({
       emailAddresses: [],
     });
+    expect(empty.status).toBe(400);
+    expect(empty.body.errors.join(' ')).toContain('at least one recipient');
+
+    const strings = await request(app.getHttpServer())
+      .post('/mail-campaign')
+      .send({ emailAddresses: ['john@example.com'] });
+    expect(strings.status).toBe(400);
+    expect(strings.body.errors.join(' ')).toContain('recipient object');
+    expect(transport.sendMail).not.toHaveBeenCalled();
+  });
+
+  it('rejects a password field', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/mail-campaign')
+      .send({
+        password: 'not-used-anymore',
+        emailAddresses: [recipient('John', 'Smith', 'john@example.com')],
+      });
 
     expect(response.status).toBe(400);
-    expect(response.body.errors.join(' ')).toContain('at least one email address');
+    expect(response.body.errors.join(' ')).toContain('password');
+    expect(JSON.stringify(response.body)).not.toContain('not-used-anymore');
+    expect(transport.verify).not.toHaveBeenCalled();
   });
 
   it('rejects more unique recipients than the configured maximum', async () => {
     const response = await request(app.getHttpServer())
       .post('/mail-campaign')
       .send({
-        password: PASSWORD,
-        emailAddresses: ['a@example.com', 'b@example.com', 'c@example.com', 'd@example.com'],
+        emailAddresses: [
+          recipient('John', 'Smith', 'a@example.com'),
+          recipient('Jane', 'Doe', 'b@example.com'),
+          recipient('Alex', 'Rivera', 'c@example.com'),
+          recipient('Sam', 'Lee', 'd@example.com'),
+        ],
       });
 
     expect(response.status).toBe(400);
     expect(response.body.message).toBe('A maximum of 3 recipients is allowed per request.');
-    expect(transport.verify).not.toHaveBeenCalled();
-  });
-
-  it('rejects the wrong authorization password', async () => {
-    const response = await request(app.getHttpServer())
-      .post('/mail-campaign')
-      .send({
-        password: 'not-the-campaign-password',
-        emailAddresses: ['a@example.com'],
-      });
-
-    expect(response.status).toBe(401);
-    expect(response.body).toMatchObject({
-      status: 'error',
-      message: 'Invalid authorization password.',
-    });
-    expect(response.body.timestamp).toEqual(expect.any(String));
-    expect(JSON.stringify(response.body)).not.toContain('not-the-campaign-password');
     expect(transport.verify).not.toHaveBeenCalled();
   });
 
@@ -162,8 +223,7 @@ describe('GHG Mail Campaign API (e2e)', () => {
     const response = await request(app.getHttpServer())
       .post('/mail-campaign')
       .send({
-        password: PASSWORD,
-        emailAddresses: ['a@example.com'],
+        emailAddresses: [recipient('John', 'Smith', 'a@example.com')],
       });
 
     expect(response.status).toBe(502);
@@ -190,8 +250,7 @@ describe('GHG Mail Campaign API (e2e)', () => {
         request(limitedApp.getHttpServer())
           .post('/mail-campaign')
           .send({
-            password: PASSWORD,
-            emailAddresses: ['one@example.com'],
+            emailAddresses: [recipient('John', 'Smith', 'one@example.com')],
           });
 
       expect((await send()).status).toBe(200);
@@ -205,6 +264,10 @@ describe('GHG Mail Campaign API (e2e)', () => {
     }
   });
 });
+
+function recipient(firstname: string, lastname: string, email: string): CampaignRecipient {
+  return { firstname, lastname, email };
+}
 
 function createTransport(): jest.Mocked<CampaignTransport> {
   return {

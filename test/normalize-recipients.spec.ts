@@ -1,19 +1,26 @@
 import { normalizeRecipients } from '../src/mail-campaign/utils/normalize-recipients';
 
 describe('normalizeRecipients', () => {
-  it('trims, lowercases, and keeps the first occurrence', () => {
+  it('trims names, lowercases email, and keeps the first occurrence', () => {
     expect(
       normalizeRecipients([
-        '  Ada@Example.com ',
-        'ada@example.com',
-        'Bea@example.com',
-        '   ',
-        'bea@example.com',
+        { firstname: ' Ada ', lastname: ' Lovelace ', email: '  Ada@Example.com ' },
+        { firstname: 'Other', lastname: 'Person', email: 'ada@example.com' },
+        { firstname: 'Bea', lastname: 'Knuth', email: 'Bea@example.com' },
       ]),
-    ).toEqual(['ada@example.com', 'bea@example.com']);
+    ).toEqual([
+      { firstname: 'Ada', lastname: 'Lovelace', email: 'ada@example.com' },
+      { firstname: 'Bea', lastname: 'Knuth', email: 'bea@example.com' },
+    ]);
   });
 
-  it('returns an empty list when nothing usable remains', () => {
-    expect(normalizeRecipients([' ', '\t'])).toEqual([]);
+  it('drops entries that are missing a name or an email', () => {
+    expect(
+      normalizeRecipients([
+        { firstname: ' ', lastname: 'Smith', email: 'a@example.com' },
+        { firstname: 'Jane', lastname: ' ', email: 'b@example.com' },
+        { firstname: 'John', lastname: 'Smith', email: '   ' },
+      ]),
+    ).toEqual([]);
   });
 });

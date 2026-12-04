@@ -10,7 +10,6 @@ import { defaultCampaignContent } from './templates/default-campaign.content';
 import { renderCampaignEmail, renderCampaignText } from './templates/campaign-email.template';
 import { GHG_BRAND } from './templates/brand';
 import { normalizeRecipients } from './utils/normalize-recipients';
-import { secureCompare } from './utils/secure-compare';
 import { classifySmtpError } from './utils/smtp-error';
 
 @Injectable()
@@ -29,8 +28,6 @@ export class MailCampaignService implements OnModuleInit {
   }
 
   async sendCampaign(dto: SendMailCampaignDto): Promise<MailCampaignResponse> {
-    this.assertAuthorized(dto.password);
-
     const recipients = normalizeRecipients(dto.emailAddresses);
     const maxRecipients = this.configService.getOrThrow<number>('campaign.maxRecipients');
     if (recipients.length === 0) {
@@ -53,8 +50,6 @@ export class MailCampaignService implements OnModuleInit {
         throwApiError(HttpStatus.SERVICE_UNAVAILABLE, API_MESSAGES.smtpUnavailable);
       }
 
-      const html = renderCampaignEmail(defaultCampaignContent);
-      const text = renderCampaignText(defaultCampaignContent);
       const from = {
         name: GHG_BRAND.name,
         address: this.configService.getOrThrow<string>('smtp.from'),
@@ -62,6 +57,7 @@ export class MailCampaignService implements OnModuleInit {
 
       let successful = 0;
       let failed = 0;
+      this.logger.log(`Starting campaign for ${recipients.length} recipients`);
 
       // One connection, one recipient at a time. A single rejection does not
       // cancel the rest. Authentication and connection failures stop the batch
@@ -71,24 +67,30 @@ export class MailCampaignService implements OnModuleInit {
         if (recipient === undefined) {
           continue;
         }
+        const html = renderCampaignEmail(defaultCampaignContent, recipient.firstname);
+        const text = renderCampaignText(defaultCampaignContent, recipient.firstname);
         try {
           const info = await transport.sendMail({
             from,
-            to: recipient,
+            to: recipient.email,
             replyTo: from,
             subject: defaultCampaignContent.subject,
             html,
             text,
           });
-          if (this.wasAccepted(info, recipient)) {
+          if (this.wasAccepted(info, recipient.email)) {
             successful += 1;
           } else {
             failed += 1;
-            this.logger.warn('SMTP session stayed open but did not accept a recipient');
+            this.logger.warn(
+              `SMTP session stayed open but did not accept recipient ${index + 1} of ${recipients.length}`,
+            );
           }
         } catch (error) {
           const category = classifySmtpError(error);
-          this.logger.warn(`Campaign message was not accepted (${category})`);
+          this.logger.warn(
+            `Campaign message ${index + 1} of ${recipients.length} was not accepted (${category})`,
+          );
           if (category === 'auth' && successful === 0) {
             throwApiError(HttpStatus.BAD_GATEWAY, API_MESSAGES.smtpAuth);
           }
@@ -125,14 +127,6 @@ export class MailCampaignService implements OnModuleInit {
       };
     } finally {
       transport.close();
-    }
-  }
-
-  private assertAuthorized(suppliedPassword: string): void {
-    const expectedPassword = this.configService.getOrThrow<string>('campaign.apiPassword');
-    if (!secureCompare(suppliedPassword, expectedPassword)) {
-      this.logger.warn('Mail campaign request rejected: authorization password did not match');
-      throwApiError(HttpStatus.UNAUTHORIZED, API_MESSAGES.invalidPassword);
     }
   }
 

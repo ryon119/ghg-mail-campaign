@@ -5,7 +5,7 @@ export class ApiErrorResponseDto {
   status!: 'error';
 
   @ApiProperty({
-    example: 'Invalid authorization password.',
+    example: 'Request validation failed.',
     description: 'A safe message for API consumers. Internal SMTP details are omitted.',
   })
   message!: string;
@@ -15,7 +15,7 @@ export class ApiErrorResponseDto {
 
   @ApiPropertyOptional({
     type: [String],
-    example: ['Each emailAddresses entry must be a valid email address.'],
+    example: ['email must be a valid email address.'],
     description: 'Present when request validation fails. Submitted values are not echoed.',
   })
   errors?: string[];
