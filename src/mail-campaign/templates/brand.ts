@@ -1,10 +1,11 @@
 /**
- * Visual tokens taken from the live GH Generation site (dark theme), which is
- * the default presentation at https://ghgeneration.com.
+ * Visual tokens from https://ghgeneration.com.
  *
- * background #09090b, foreground #fafafa, card #18181b, muted #27272a,
- * muted foreground #9f9fa9, primary button #fafafa on #0a0a0a text.
- * The wordmark is a light "GH" tile plus "GH GENERATION".
+ * Light surfaces come from the site's :root schema: page wash #f4f4f5,
+ * card #ffffff, text #18181b, muted text #52525b, border #e4e4e7.
+ * The hero and primary button use the site's primary pair, #0a0a0a with
+ * #fafafa type. The hero's secondary type uses the site's ring, #a1a1a1.
+ * The site has no chromatic accent.
  */
 export const GHG_BRAND = {
   name: 'GH Generation',
@@ -18,14 +19,17 @@ export const GHG_BRAND = {
   phoneDisplay: '+1 (425) 780-6459',
   phoneHref: '+14257806459',
   colors: {
-    background: '#09090b',
-    foreground: '#fafafa',
-    body: '#e4e4e7',
-    card: '#18181b',
-    muted: '#27272a',
-    mutedForeground: '#9f9fa9',
-    border: '#3f3f46',
-    button: '#fafafa',
-    buttonText: '#0a0a0a',
+    background: '#f4f4f5',
+    card: '#ffffff',
+    foreground: '#18181b',
+    body: '#18181b',
+    muted: '#f4f4f5',
+    mutedForeground: '#52525b',
+    border: '#e4e4e7',
+    hero: '#0a0a0a',
+    heroText: '#fafafa',
+    heroMuted: '#a1a1a1',
+    button: '#0a0a0a',
+    buttonText: '#fafafa',
   },
 } as const;

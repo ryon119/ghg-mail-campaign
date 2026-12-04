@@ -1,6 +1,6 @@
 # GHG Mail Campaign API
 
-REST API for sending a personalized GH Generation email campaign through Gmail SMTP. The current campaign introduces Foodorq to restaurant owners. Each person receives a separate HTML message, greeted with their first name, using the dark visual identity of [ghgeneration.com](https://ghgeneration.com): near-black surfaces, off-white type, the GH mark, and light call-to-action buttons.
+REST API for sending a personalized GH Generation email campaign through Gmail SMTP. The current campaign introduces Foodorq to restaurant owners. Each person receives a separate HTML message, greeted with their first name. The layout follows the Foodorq reference (dark hero, checklist, savings panel, filled and outline buttons) and the color schema of [ghgeneration.com](https://ghgeneration.com): zinc page `#f4f4f5`, white card, ink `#18181b`, and a near-black `#0a0a0a` hero and primary button with `#fafafa` type.
 
 `successful` in a campaign response means the SMTP server accepted the message. It does not mean the message reached an inbox.
 
@@ -194,11 +194,11 @@ The Mail Campaign operation documents the recipient object, validation rules, th
 
 ## Campaign content
 
-The message is a Foodorq introduction for restaurant owners. The subject is "How Much Could Your Restaurant Save with AI-Powered Marketing?" Copy lives in `src/mail-campaign/templates/default-campaign.content.ts`. The `{{firstname}}` token is replaced for each recipient and is not left in the sent message. Brand colors and the wordmark live in `src/mail-campaign/templates/brand.ts`.
+The message is a Foodorq introduction for restaurant owners. The subject is "Less marketing work. More time for customers." Copy lives in `src/mail-campaign/templates/default-campaign.content.ts`. The `{{firstname}}` token is replaced for each recipient and is not left in the sent message. Brand colors and the wordmark live in `src/mail-campaign/templates/brand.ts`.
 
-The HTML renderer uses a 600px table layout, inline CSS, and a small media query so padding tightens on narrow screens. Capability cards, the savings panel, and the three links stack in one column so the message stays readable in Gmail, Outlook, and Apple Mail. It does not use JavaScript, web fonts, remote images, or external stylesheets. Links must be `https`.
+The HTML renderer uses a 600px table layout, inline CSS, and a small media query so padding and the hero tighten on narrow screens. The checklist, savings panel, and buttons stack in one column so the message stays readable in Gmail, Outlook, and Apple Mail. The primary action books a 15-minute meeting. The outline action opens the Foodorq prototype. It does not use JavaScript, web fonts, remote images, or external stylesheets. Links must be `https`.
 
-Footer contact matches the public site: `info@ghgeneration.com`, `+1 (425) 780-6459`, and `https://ghgeneration.com`.
+Footer contact matches the public site: `info@ghgeneration.com`, `+1 (425) 780-6459`, and `https://ghgeneration.com`. A recipient can leave the list by replying with "Unsubscribe." The template does not invent a postal address.
 
 ## Security
 

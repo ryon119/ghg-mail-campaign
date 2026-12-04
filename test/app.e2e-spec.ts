@@ -81,9 +81,7 @@ describe('GHG Mail Campaign API (e2e)', () => {
     const messages = transport.sendMail.mock.calls.map((call) => call[0]);
     expect(messages).toHaveLength(2);
     expect(messages.map((message) => message.to)).toEqual(['john@example.com', 'jane@example.com']);
-    expect(messages[0]?.subject).toBe(
-      'How Much Could Your Restaurant Save with AI-Powered Marketing?',
-    );
+    expect(messages[0]?.subject).toBe('Less marketing work. More time for customers.');
     expect(messages[0]?.html).toContain('Hi John,');
     expect(messages[0]?.text).toContain('Hi John,');
     expect(messages[0]?.html).not.toContain('jane@example.com');

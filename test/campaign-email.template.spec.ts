@@ -12,10 +12,13 @@ describe('campaign email template', () => {
   it('renders a branded, personalized, table-based message without scripts', () => {
     expect(html).toContain('<table');
     expect(html).toContain('role="presentation"');
-    expect(html).toContain('#09090b');
-    expect(html).toContain('#fafafa');
+    expect(html).toContain('#f4f4f5');
+    expect(html).toContain('#ffffff');
     expect(html).toContain('#18181b');
-    expect(html).toContain('#27272a');
+    expect(html).toContain('#0a0a0a');
+    expect(html).toContain('#fafafa');
+    expect(html).toContain('#52525b');
+    expect(html).toContain('#e4e4e7');
     expect(html).toContain('GH GENERATION');
     expect(html).toContain('Global Remote Staffing &amp; Talent');
     expect(html).toContain('Hi John,');
@@ -33,8 +36,13 @@ describe('campaign email template', () => {
     expect(html).toContain('https://foodorq-demo.netlify.app/');
     expect(html).toContain('https://ghgeneration.com');
     expect(html).toContain('https://calendly.com/ghgeneration');
-    expect(html).toContain('Explore our product');
-    expect(html).toContain('Book a meeting');
+    expect(html).toContain('Your marketing, simplified.');
+    expect(html).toContain('Help shape the future of Foodorq.');
+    expect(html).toContain('Book a 15-minute meeting');
+    expect(html).toContain('Explore the Foodorq prototype');
+    expect(html).toContain('Our company');
+    expect(html).toContain('Product demo');
+    expect(html).toContain('Less marketing work.<br>More time for customers.');
     expect(html).toContain('GHG Team');
     expect(html).toContain('info@ghgeneration.com');
     expect(html).toContain('+1 (425) 780-6459');
