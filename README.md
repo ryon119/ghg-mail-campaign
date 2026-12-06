@@ -142,7 +142,7 @@ A rejection for one recipient does not cancel the others. If SMTP authentication
 ```bash
 curl -X POST http://localhost:3000/mail-campaign \
   -H "Content-Type: application/json" \
-  -d "{\"emailAddresses\":[{\"firstname\":\"John\",\"lastname\":\"Smith\",\"email\":\"john@example.com\"},{\"firstname\":\"Jane\",\"lastname\":\"Doe\",\"email\":\"jane@example.com\"}]}"
+  -d "{\"emailAddresses\":[{\"firstname\":\"Ryon\",\"lastname\":\"Carter\",\"email\":\"ryoncarter119@outlook.com\"}]}"
 ```
 
 HTTP 200 when every unique recipient was accepted:
@@ -152,8 +152,8 @@ HTTP 200 when every unique recipient was accepted:
   "status": "success",
   "message": "Mail campaign processing completed.",
   "data": {
-    "totalRecipients": 2,
-    "successful": 2,
+    "totalRecipients": 1,
+    "successful": 1,
     "failed": 0
   }
 }

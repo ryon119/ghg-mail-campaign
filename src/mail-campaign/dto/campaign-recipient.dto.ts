@@ -9,7 +9,7 @@ export class CampaignRecipientDto {
   @ApiProperty({
     description:
       'Given name inserted into the greeting. Leading and trailing whitespace is removed.',
-    example: 'John',
+    example: 'Ryon',
     maxLength: NAME_MAX_LENGTH,
   })
   @Transform(({ value }: { value: unknown }) => cleanName(value))
@@ -22,7 +22,7 @@ export class CampaignRecipientDto {
 
   @ApiProperty({
     description: 'Family name. Required on each recipient. The greeting uses firstname.',
-    example: 'Smith',
+    example: 'Carter',
     maxLength: NAME_MAX_LENGTH,
   })
   @Transform(({ value }: { value: unknown }) => cleanName(value))
@@ -35,7 +35,7 @@ export class CampaignRecipientDto {
 
   @ApiProperty({
     description: "Mailbox that receives this recipient's own copy of the campaign.",
-    example: 'john@example.com',
+    example: 'ryoncarter119@outlook.com',
     format: 'email',
     maxLength: EMAIL_MAX_LENGTH,
   })

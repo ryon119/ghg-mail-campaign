@@ -13,10 +13,7 @@ export class SendMailCampaignDto {
     type: [CampaignRecipientDto],
     minItems: 1,
     maxItems: ABSOLUTE_RECIPIENT_CAP,
-    example: [
-      { firstname: 'John', lastname: 'Smith', email: 'john@example.com' },
-      { firstname: 'Jane', lastname: 'Doe', email: 'jane@example.com' },
-    ],
+    example: [{ firstname: 'Ryon', lastname: 'Carter', email: 'ryoncarter119@outlook.com' }],
   })
   @IsArray({ message: 'emailAddresses must be an array of recipients.' })
   @ArrayNotEmpty({ message: 'emailAddresses must contain at least one recipient.' })
